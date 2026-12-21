@@ -5,6 +5,7 @@ import {
   computeProcessRates,
   parseNetDev,
   readKeyValues,
+  redactCmdline,
   round,
   topProcesses,
 } from "../src/metrics.mjs"
@@ -64,4 +65,12 @@ test("topProcesses 分别按 CPU 与内存排序", () => {
 test("round 保留位数", () => {
   assert.equal(round(1.2345, 1), 1.2)
   assert.equal(round(1.25, 1), 1.3)
+})
+
+test("redactCmdline 抹掉命令行凭据", () => {
+  const out = redactCmdline("/usr/local/bin/cloudflared tunnel run --token eyJhIjoiZmNmZCI6Ii --protocol http2")
+  assert.equal(out, "/usr/local/bin/cloudflared tunnel run --token *** --protocol http2")
+  assert.equal(redactCmdline("app --password=abc --user=bob"), "app --password=*** --user=bob")
+  assert.equal(redactCmdline("app token=xyz&x=1"), "app token=***&x=1")
+  assert.equal(redactCmdline("/usr/bin/xray run -config /etc/xray.json"), "/usr/bin/xray run -config /etc/xray.json")
 })

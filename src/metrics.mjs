@@ -373,6 +373,17 @@ function parseProcStat(text) {
   return { comm, utime, stime, starttime, rssPages }
 }
 
+export function redactCmdline(text) {
+  let s = String(text || "")
+  // 抹掉命令行里的常见凭据：--token xxx / --token=xxx / token=xxx / password=xxx 等。
+  s = s.replace(
+    /(--?(?:token|password|passwd|secret|auth|apikey|api-key)(?:=|\s+))([^\s"']+)/gi,
+    "$1***"
+  )
+  s = s.replace(/\b(token|password|passwd|secret|apikey|api_key|auth)(=)([^\s&"']+)/gi, "$1$2***")
+  return s
+}
+
 export function readProcesses(procRoot = "/proc") {
   let entries = []
   try {
@@ -387,7 +398,7 @@ export function readProcesses(procRoot = "/proc") {
     const pid = Number(name)
     const stat = parseProcStat(readText(join(procRoot, name, "stat"), 4096))
     if (!stat) continue
-    const cmdline = readText(join(procRoot, name, "cmdline"), 4096).replace(/\0/g, " ").trim()
+    const cmdline = redactCmdline(readText(join(procRoot, name, "cmdline"), 4096).replace(/\0/g, " ").trim())
     out.push({
       pid,
       comm: stat.comm,
