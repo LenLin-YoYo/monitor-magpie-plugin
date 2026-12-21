@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-21
+
+- 修正 `state.version` 仍写死为 0.1.0 的问题，与 package.json 同步。
+
 ## 0.1.2 — 2026-12-21
 
 - 优化 CPU 卡片排版：PSI 只显示 some 10s（完整 some/full 放到 title），宿主 loadavg 缩短为 1 位小数，避免窄卡片折行。

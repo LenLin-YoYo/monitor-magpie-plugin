@@ -14,7 +14,7 @@ import { Collector } from "./src/collector.mjs"
 import { normalizeConfig, optionsForState } from "./src/config.mjs"
 import { publishPageState, readPluginOptions, resolveCfgDir } from "./src/store.mjs"
 
-const VERSION = "0.1.0"
+const VERSION = "0.1.3"
 const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url))
 const RUNTIME_KEY = Symbol.for("magpie.monitor-magpie-plugin.runtime")
 const OPTIONS_POLL_MS = 1000
