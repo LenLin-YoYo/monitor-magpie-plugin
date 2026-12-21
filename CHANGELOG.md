@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 — 2026-12-21
+
+- 首个版本：只读服务器性能监控看板（magpie 原生插件页）。
+- 指标：容器 cgroup v2 CPU / 内存 / IO / PSI / PIDs，`/proc/net/dev` 网络，`statfs` 磁盘，`/proc/loadavg` 宿主负载（标注参考）。
+- 进程 Top 排行：扫描 `/proc` 计算进程 CPU% 与 RSS，输出 CPU 排行和内存排行。
+- 服务状态：每 15 秒批量 `systemctl show`，显示 active/subState/PID/内存/CPU 时间。
+- 历史：内存环形缓冲 + 5m/1h/6h/24h 降采样；`page/state.js` 原子写入，页面 `<script>` 轮询。
+- 页面：纯 SVG 趋势图（CPU、内存、网络、磁盘使用率、磁盘 I/O），阈值告警，采样设置表单。
+- 无 npm 依赖、不监听端口、不写数据库。

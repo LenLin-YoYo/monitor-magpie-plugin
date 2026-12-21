@@ -1,0 +1,76 @@
+{
+  "name": "monitor-magpie-plugin",
+  "version": "0.1.0",
+  "description": "Magpie plugin that shows a read-only server performance dashboard in the magpie panel: container CPU / memory / disk / network / IO / service status, history charts and process Top lists.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs",
+    "src",
+    "page",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "monitor",
+    "metrics",
+    "dashboard",
+    "cgroup"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LenLin-YoYo/monitor-magpie-plugin.git"
+  },
+  "magpie": {
+    "name": "性能监控",
+    "icon": "page/icon.svg",
+    "summary": {
+      "zh": "只读的服务器性能监控看板：容器 CPU / 内存 / 磁盘 / 网络 / IO、服务状态、历史曲线和进程 Top 排行，不新增端口、不写数据库。",
+      "en": "Read-only server performance dashboard: container CPU / memory / disk / network / IO, service status, history charts and process Top lists."
+    },
+    "page": {
+      "title": "性能监控",
+      "file": "page/index.html",
+      "icon": "page/icon.svg",
+      "titles": {
+        "zh": "性能监控",
+        "en": "Monitor"
+      }
+    },
+    "permissions": [],
+    "options": {
+      "sampleIntervalMs": 5000,
+      "historyHours": 24,
+      "diskPaths": ["/"],
+      "networkInterface": "eth0",
+      "services": [
+        "magpie.service",
+        "xray.service",
+        "cloudflared-magpie.service",
+        "cftunnel.service",
+        "tunnelurl.service",
+        "ssh.service"
+      ],
+      "showHostLoad": true,
+      "topProcessCount": 8,
+      "thresholds": {
+        "cpuPct": 90,
+        "memPct": 85,
+        "diskPct": 80
+      },
+      "cgroupRoot": "/sys/fs/cgroup"
+    }
+  }
+}

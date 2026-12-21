@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>性能监控</title>
+  <link rel="stylesheet" href="style.css?v=0.1.0">
+  <script src="_magpie/bridge.js"></script>
+  <script src="app.js?v=0.1.0" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="title-row">
+        <h1>性能监控</h1>
+        <span class="badge gray" id="stateBadge">读取中…</span>
+      </div>
+      <p class="sub" id="subtitle">正在读取状态…</p>
+    </header>
+
+    <p class="alert error hidden" id="errorBox"></p>
+    <div id="warnings" class="warnings"></div>
+
+    <section class="grid cards-4">
+      <div class="card metric-card" id="cpuCard">
+        <div class="metric-head">
+          <h2>CPU</h2>
+          <span class="metric-pct" id="cpuPct">—</span>
+        </div>
+        <div class="meter"><div class="meter-fill" id="cpuBar"></div></div>
+        <div class="kv"><span>配额</span><b id="cpuCores">—</b></div>
+        <div class="kv"><span>PSI 10s</span><b id="cpuPsi">—</b></div>
+        <div class="kv"><span>限流</span><b id="cpuThrottle">—</b></div>
+        <div class="kv"><span>宿主负载（参考）</span><b id="cpuLoad">—</b></div>
+      </div>
+
+      <div class="card metric-card" id="memCard">
+        <div class="metric-head">
+          <h2>内存</h2>
+          <span class="metric-pct" id="memPct">—</span>
+        </div>
+        <div class="meter"><div class="meter-fill" id="memBar"></div></div>
+        <div class="kv"><span>已用 / 上限</span><b id="memUsed">—</b></div>
+        <div class="kv"><span>匿名 / 文件</span><b id="memDetail">—</b></div>
+        <div class="kv"><span>Swap</span><b id="memSwap">—</b></div>
+        <div class="kv"><span>OOM</span><b id="memOom">—</b></div>
+      </div>
+
+      <div class="card metric-card" id="diskCard">
+        <div class="metric-head">
+          <h2>磁盘</h2>
+          <span class="metric-pct" id="diskPct">—</span>
+        </div>
+        <div class="meter"><div class="meter-fill" id="diskBar"></div></div>
+        <div class="kv"><span>已用 / 总量</span><b id="diskUsed">—</b></div>
+        <div class="kv"><span>剩余</span><b id="diskFree">—</b></div>
+        <div class="kv"><span>读写速率</span><b id="ioRate">—</b></div>
+        <div class="kv"><span>路径</span><b id="diskPath">—</b></div>
+      </div>
+
+      <div class="card metric-card" id="netCard">
+        <div class="metric-head">
+          <h2>网络</h2>
+          <span class="metric-pct small" id="netIface">—</span>
+        </div>
+        <div class="kv"><span>下行</span><b id="netRx">—</b></div>
+        <div class="kv"><span>上行</span><b id="netTx">—</b></div>
+        <div class="kv"><span>累计收 / 发</span><b id="netTotals">—</b></div>
+        <div class="kv"><span>错误 / 丢包</span><b id="netErrs">—</b></div>
+        <div class="kv"><span>PIDs</span><b id="pidsNow">—</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>趋势</h2>
+        <div class="btn-row" id="rangeBtns">
+          <button type="button" class="mini" data-range="5m">5 分钟</button>
+          <button type="button" class="mini" data-range="1h">1 小时</button>
+          <button type="button" class="mini" data-range="6h">6 小时</button>
+          <button type="button" class="mini" data-range="24h">24 小时</button>
+        </div>
+      </div>
+      <div class="charts">
+        <div class="chart-box">
+          <div class="chart-title">CPU 使用率 (%)</div>
+          <div class="chart" id="chartCpu"></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">内存使用率 (%)</div>
+          <div class="chart" id="chartMem"></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">网络速率</div>
+          <div class="chart" id="chartNet"></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">磁盘使用率 (%)</div>
+          <div class="chart" id="chartDisk"></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">磁盘 I/O 速率</div>
+          <div class="chart" id="chartIo"></div>
+        </div>
+      </div>
+      <p class="small muted" id="historyMeta"></p>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>进程 Top</h2>
+        <span class="small muted" id="procMeta">—</span>
+      </div>
+      <div class="proc-grid">
+        <div>
+          <h3 class="subhead">CPU 排行</h3>
+          <table class="tbl" id="procCpuTable">
+            <thead><tr><th>PID</th><th>进程</th><th class="num">CPU%</th><th class="num">内存</th></tr></thead>
+            <tbody><tr><td colspan="4" class="muted">—</td></tr></tbody>
+          </table>
+        </div>
+        <div>
+          <h3 class="subhead">内存排行</h3>
+          <table class="tbl" id="procMemTable">
+            <thead><tr><th>PID</th><th>进程</th><th class="num">内存</th><th class="num">CPU%</th></tr></thead>
+            <tbody><tr><td colspan="4" class="muted">—</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>服务状态</h2>
+      <table class="tbl" id="svcTable">
+        <thead><tr><th>服务</th><th>状态</th><th>PID</th><th class="num">内存</th><th class="num">CPU 时间</th></tr></thead>
+        <tbody><tr><td colspan="5" class="muted">—</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>系统信息</h2>
+      <div class="grid sys-grid" id="sysGrid"></div>
+      <p class="small muted" id="heartbeat"></p>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>采样设置</h2>
+        <span class="small muted" id="optMsg"></span>
+      </div>
+      <form id="optionsForm" autocomplete="off">
+        <div class="field-row">
+          <label>采样间隔（毫秒，1000–60000）
+            <input type="number" id="optSampleInterval" min="1000" max="60000" step="500">
+          </label>
+          <label>历史保留（小时，1–168）
+            <input type="number" id="optHistoryHours" min="1" max="168" step="1">
+          </label>
+        </div>
+        <div class="field-row">
+          <label>磁盘路径（逗号分隔，绝对路径）
+            <input type="text" id="optDiskPaths" spellcheck="false" placeholder="/">
+          </label>
+          <label>网络接口
+            <input type="text" id="optNetworkInterface" spellcheck="false" placeholder="eth0">
+          </label>
+        </div>
+        <div class="field-row">
+          <label>监控服务（逗号分隔）
+            <input type="text" id="optServices" spellcheck="false" placeholder="magpie.service, xray.service">
+          </label>
+          <label>进程 Top 数量（3–30）
+            <input type="number" id="optTopProcessCount" min="3" max="30" step="1">
+          </label>
+        </div>
+        <div class="field-row">
+          <label>CPU 告警阈值 (%)
+            <input type="number" id="optThCpu" min="1" max="100" step="1">
+          </label>
+          <label>内存告警阈值 (%)
+            <input type="number" id="optThMem" min="1" max="100" step="1">
+          </label>
+        </div>
+        <div class="field-row">
+          <label>磁盘告警阈值 (%)
+            <input type="number" id="optThDisk" min="1" max="100" step="1">
+          </label>
+          <label>cgroup 根目录
+            <input type="text" id="optCgroupRoot" spellcheck="false" placeholder="/sys/fs/cgroup">
+          </label>
+        </div>
+        <label class="check-label"><input type="checkbox" id="optShowHostLoad"> 显示宿主 loadavg（参考）</label>
+        <div class="actions">
+          <button id="saveOptsBtn" type="submit" class="primary">保存设置</button>
+          <button id="resetOptsBtn" type="button">恢复默认</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <textarea id="copyHelper" style="position:fixed;left:-9999px;top:-9999px;opacity:0"></textarea>
+</body>
+</html>
