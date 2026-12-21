@@ -1,6 +1,6 @@
 {
   "name": "monitor-magpie-plugin",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Magpie plugin that shows a read-only server performance dashboard in the magpie panel: container CPU / memory / disk / network / IO / service status, history charts and process Top lists.",
   "type": "module",
   "main": "./index.mjs",

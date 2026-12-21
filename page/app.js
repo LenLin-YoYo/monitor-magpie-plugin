@@ -38,7 +38,7 @@ function fmtBytes(n) {
   const v = Number(n) || 0
   if (v < 1024) return `${v} B`
   if (v < 1024 * 1024) return `${(v / 1024).toFixed(1)} KB`
-  if (v < 1024 * 1024 * 1024) return `${(v / 1024 / 1024).toFixed(2)} MB`
+  if (v < 1024 * 1024 * 1024) return `${(v / 1024 / 1024).toFixed(1)} MB`
   return `${(v / 1024 / 1024 / 1024).toFixed(2)} GB`
 }
 
@@ -412,7 +412,7 @@ function renderCards(cur, th, opts) {
   if (opts.showHostLoad) {
     loadRow.style.display = ""
     const loadEl = $("cpuLoad")
-    loadEl.textContent = `${Number(load.load1 || 0).toFixed(1)} / ${Number(load.load5 || 0).toFixed(1)} / ${Number(load.load15 || 0).toFixed(1)}`
+    loadEl.textContent = `${Number(load.load1 || 0).toFixed(1)}/${Number(load.load5 || 0).toFixed(1)}/${Number(load.load15 || 0).toFixed(1)}`
     loadEl.title = "宿主 loadavg（1/5/15 分钟，仅供参考）"
   } else {
     loadRow.style.display = "none"
