@@ -404,12 +404,16 @@ function renderCards(cur, th, opts) {
     ? `${cpu.quotaCores} 核配额 / ${cpu.cores} 核`
     : `${cpu.cores || 1} 核`
   const p = cpu.pressure || {}
-  $("cpuPsi").textContent = `some ${Number(p.some10 || 0).toFixed(1)}% · full ${Number(p.full10 || 0).toFixed(1)}%`
+  const psiEl = $("cpuPsi")
+  psiEl.textContent = `some ${Number(p.some10 || 0).toFixed(1)}%`
+  psiEl.title = `some ${Number(p.some10 || 0).toFixed(1)}% / full ${Number(p.full10 || 0).toFixed(1)}%`
   $("cpuThrottle").textContent = `${cpu.nrThrottled || 0} 次 / ${((cpu.throttledUsec || 0) / 1e6).toFixed(1)}s`
   const loadRow = $("cpuLoad").parentElement
   if (opts.showHostLoad) {
     loadRow.style.display = ""
-    $("cpuLoad").textContent = `${Number(load.load1 || 0).toFixed(2)} / ${Number(load.load5 || 0).toFixed(2)} / ${Number(load.load15 || 0).toFixed(2)}`
+    const loadEl = $("cpuLoad")
+    loadEl.textContent = `${Number(load.load1 || 0).toFixed(1)} / ${Number(load.load5 || 0).toFixed(1)} / ${Number(load.load15 || 0).toFixed(1)}`
+    loadEl.title = "宿主 loadavg（1/5/15 分钟，仅供参考）"
   } else {
     loadRow.style.display = "none"
   }

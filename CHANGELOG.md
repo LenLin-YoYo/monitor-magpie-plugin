@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-21
+
+- 优化 CPU 卡片排版：PSI 只显示 some 10s（完整 some/full 放到 title），宿主 loadavg 缩短为 1 位小数，避免窄卡片折行。
+
 ## 0.1.1 — 2026-12-21
 
 - 进程命令行脱敏：抹掉 `--token` / `--password` / `secret` / `auth` 等参数值，避免 `cloudflared --token` 之类的凭据出现在页面状态中。
